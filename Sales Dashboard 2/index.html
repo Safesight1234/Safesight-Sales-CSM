@@ -1137,7 +1137,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         <div id="login-error" class="login-error" hidden>Incorrect password. Please try again.</div>
         <button type="submit" class="login-btn">Unlock dashboard</button>
       </form>
-      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v92 · 1 Dec (single-file)</div>
+      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v95 · 1 Dec (single-file)</div>
     </div>
   </div>
 
@@ -4000,12 +4000,14 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
       style: {
         marginTop: 6
       }
-    }, React.createElement("div", {
-      className: "seg"
-    }, YEARS.map(y => React.createElement("button", {
+    }, React.createElement("select", {
+      className: "select",
+      "aria-label": "Year",
+      value: year,
+      onChange: e => setYear(+e.target.value)
+    }, YEARS.map(y => React.createElement("option", {
       key: y,
-      "aria-pressed": year === y,
-      onClick: () => setYear(y)
+      value: y
     }, y))), React.createElement("span", {
       className: "rev-note"
     }, "Revenue figures from the Revenue tab \xB7 EUR")), React.createElement("p", {
@@ -4767,7 +4769,25 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
       }
       return hit ? csmCanon(m[hit]) : '';
     };
-    const csmOf = name => (track[year + '|' + name] || {}).csm || (track[year + 1 + '|' + name] || {}).csm || (track[year - 1 + '|' + name] || {}).csm || tlCsm(name);
+    let ownerMap = null;
+    const ownerCsm = name => {
+      if (!ownerMap) {
+        const m = ownerMap = {};
+        const add = (cust, owner, when) => {
+          const k = normName(cust),
+            o = CSMS.find(n => csmFirst(n).toLowerCase() === csmFirst(owner).toLowerCase());
+          if (!k || !o) return;
+          if (!m[k] || String(when || '') > m[k].when) m[k] = {
+            csm: o,
+            when: String(when || '')
+          };
+        };
+        (D.contracts || []).forEach(c => add(c.customer, c.owner, c.endDate));
+        (D.renewals || []).forEach(r => add(r.customer, r.owner, r.close || r.endDate));
+      }
+      return (ownerMap[normName(name)] || {}).csm || '';
+    };
+    const csmOf = name => (track[year + '|' + name] || {}).csm || (track[year + 1 + '|' + name] || {}).csm || (track[year - 1 + '|' + name] || {}).csm || tlCsm(name) || ownerCsm(name);
     const [csmFilter, setCsmFilter] = useState(() => {
       try {
         return localStorage.getItem('safesight_csm_filter') || '';
@@ -5021,10 +5041,9 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
     const renewedValue = r => {
       const ds = renewalDeals(r);
       if (ds.length) {
-        const ren = ds.filter(d => !isUpsell(d)),
-          up = ds.filter(isUpsell);
+        const ren = ds.filter(d => !isUpsell(d));
         const renSum = ren.reduce((a, d) => a + dealArr(d), 0);
-        return (renSum || r.arr) + up.reduce((a, d) => a + dealArr(d), 0);
+        return renSum || null;
       }
       return null;
     };
@@ -5205,7 +5224,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         }
       });
       return Object.values(byCo).map(g => {
-        const newArr = (g.ren || g.arr) + g.up;
+        const newArr = g.ren || g.arr;
         const w = parseLocal(g.wonDate);
         return {
           customer: g.customer,
@@ -5427,6 +5446,16 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
       num: true,
       sortable: true,
       render: r => deltaCell(r.delta)
+    }, {
+      key: 'upsell',
+      label: 'Upsell won',
+      num: true,
+      sortable: true,
+      render: r => r.upsell ? React.createElement("span", {
+        className: "tag healthy"
+      }, "+", fmt(r.upsell)) : React.createElement("span", {
+        className: "muted"
+      }, "\u2014")
     }] : [{
       key: 'customer',
       label: 'Customer',
@@ -16592,14 +16621,14 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
       total: eur(view.reduce((a, r) => a + rowTotal(r), 0))
     }, React.createElement("div", {
       className: "rev-tools"
-    }, React.createElement("div", {
-      className: "seg",
-      role: "group",
-      "aria-label": "Year"
-    }, YEARS.map(y => React.createElement("button", {
+    }, React.createElement("select", {
+      className: "select",
+      "aria-label": "Year",
+      value: year,
+      onChange: e => pickYear(+e.target.value)
+    }, YEARS.map(y => React.createElement("option", {
       key: y,
-      "aria-pressed": year === y,
-      onClick: () => pickYear(y)
+      value: y
     }, y))), React.createElement("input", {
       className: "input",
       placeholder: "Search customer, sector, country\u2026",
@@ -19072,7 +19101,7 @@ function srcBlock(){
       style: {
         opacity: .6
       }
-    }, "v92"), " \xB7 ", React.createElement("a", {
+    }, "v95"), " \xB7 ", React.createElement("a", {
       href: "#",
       onClick: e => {
         e.preventDefault();
