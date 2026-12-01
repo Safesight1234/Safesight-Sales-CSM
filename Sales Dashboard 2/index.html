@@ -1137,7 +1137,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         <div id="login-error" class="login-error" hidden>Incorrect password. Please try again.</div>
         <button type="submit" class="login-btn">Unlock dashboard</button>
       </form>
-      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v99 · 1 Dec (single-file)</div>
+      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v100 · 1 Dec (single-file)</div>
     </div>
   </div>
 
@@ -5058,9 +5058,10 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
     const renewedValue = r => {
       const ds = renewalDeals(r);
       if (ds.length) {
-        const ren = ds.filter(d => !isUpsell(d));
+        const ren = ds.filter(d => !isUpsell(d)),
+          up = ds.filter(isUpsell);
         const last = ren[ren.length - 1];
-        return last && dealArr(last) || null;
+        return (last && dealArr(last) || r.arr) + up.reduce((a, d) => a + dealArr(d), 0);
       }
       return null;
     };
@@ -5244,7 +5245,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         }
       });
       return Object.values(byCo).map(g => {
-        const newArr = g.ren || g.arr;
+        const newArr = (g.ren || g.arr) + g.up;
         const w = parseLocal(g.wonDate);
         return {
           customer: g.customer,
@@ -19121,7 +19122,7 @@ function srcBlock(){
       style: {
         opacity: .6
       }
-    }, "v99"), " \xB7 ", React.createElement("a", {
+    }, "v100"), " \xB7 ", React.createElement("a", {
       href: "#",
       onClick: e => {
         e.preventDefault();
