@@ -1137,7 +1137,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         <div id="login-error" class="login-error" hidden>Incorrect password. Please try again.</div>
         <button type="submit" class="login-btn">Unlock dashboard</button>
       </form>
-      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v100 · 1 Dec (single-file)</div>
+      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v101 · 1 Dec (single-file)</div>
     </div>
   </div>
 
@@ -5078,7 +5078,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
       if (settled === 'renewed') {
         const v = renewedValue(r);
         newArr = v == null ? r.arr : v;
-        delta = newArr - r.arr;
+        delta = renewalDeals(r).filter(isUpsell).reduce((a, d) => a + dealArr(d), 0);
         newEnd = won && (won.endDate || (won.duration ? plusMonths(won.startDate || won.refused || won.close, +won.duration) : '')) || '';
         months = won && +won.duration || 0;
       } else if (settled === 'churned') {
@@ -5099,7 +5099,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         newEnd,
         wonDate: won && won.wonDate || '',
         signed: !!won,
-        upsell: upsellFor(r),
+        upsell: settled === 'renewed' ? delta : upsellFor(r),
         term: months ? months % 12 === 0 ? months / 12 + (months === 12 ? ' year' : ' years') : months + ' months' : '',
         partial: settled === 'churned' && newArr > 0
       };
@@ -5254,7 +5254,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
           end: g.end,
           wonDate: g.wonDate,
           newArr,
-          delta: newArr - g.arr,
+          delta: g.up,
           newEnd: g.newEnd,
           settled: 'renewed',
           signed: true,
@@ -19122,7 +19122,7 @@ function srcBlock(){
       style: {
         opacity: .6
       }
-    }, "v100"), " \xB7 ", React.createElement("a", {
+    }, "v101"), " \xB7 ", React.createElement("a", {
       href: "#",
       onClick: e => {
         e.preventDefault();
