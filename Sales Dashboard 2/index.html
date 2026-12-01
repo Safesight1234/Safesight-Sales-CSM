@@ -1137,7 +1137,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
         <div id="login-error" class="login-error" hidden>Incorrect password. Please try again.</div>
         <button type="submit" class="login-btn">Unlock dashboard</button>
       </form>
-      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v95 · 1 Dec (single-file)</div>
+      <div style="margin-top:16px;font-size:11px;color:#9aa0a6;letter-spacing:.04em;">build v96 · 1 Dec (single-file)</div>
     </div>
   </div>
 
@@ -4958,7 +4958,7 @@ body .mkt #mkt-hot, body .mkt #mkt-hot + .more-btn, body .mkt .tscroll:has(#mkt-
       });
       return out;
     })();
-    const renewalPool = [...wonPool.map(x => ({
+    const renewalPool = [...wonPool.filter(x => !/new\s*logo/i.test(x.type || '')).map(x => ({
       ...x,
       wonDate: String(x.refused || x.close || '').slice(0, 10)
     })), ...(D.renewals || []).map(x => ({
@@ -19101,7 +19101,7 @@ function srcBlock(){
       style: {
         opacity: .6
       }
-    }, "v95"), " \xB7 ", React.createElement("a", {
+    }, "v96"), " \xB7 ", React.createElement("a", {
       href: "#",
       onClick: e => {
         e.preventDefault();
