@@ -3,7 +3,7 @@
    with the dashboard's own login screen (no browser pop-up).
 
    Users (username, not case-sensitive):
-     justin, edo, eva, thijs, casper, yannick, gerald, nikki
+     justin, edo, eva, thijs, casper, yannick, gerald, nikki, pinki
    (override the list with env var DASHBOARD_USERS = "name1,name2,...")
 
    Passwords — Netlify: Site configuration → Environment variables
@@ -16,7 +16,7 @@
    Always reachable: /logo.png, Teamleader connect (auth-start/-callback) and
    the background sync (refresh-background, called server-side).
    ============================================================================ */
-const DEFAULT_USERS = ['justin', 'edo', 'eva', 'thijs', 'casper', 'yannick', 'gerald', 'nikki'];
+const DEFAULT_USERS = ['justin', 'edo', 'eva', 'thijs', 'casper', 'yannick', 'gerald', 'nikki', 'pinki'];
 const COOKIE = 'ss_session';
 const DAYS = 1;   // log in again after 1 day (the password manager fills it in)
 
